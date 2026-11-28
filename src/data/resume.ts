@@ -1,209 +1,173 @@
-export interface NavLinkItem {
+export interface NavItem {
   label: string;
+  href: string;
+  id: string;
+  hideOnSmallMobile?: boolean;
+}
+
+export interface MorphStep {
+  badge: string;
+  before: string;
+  highlight: string;
+  after: string;
+  size: number;
+  weight: number;
+  tracking: string;
+}
+
+export interface ProjectRowItem {
+  name: string;
+  pills: string[];
+  year: string;
+  tagline: string;
+  accent: 'blue' | 'red';
+  metaLabel: string;
   href: string;
 }
 
-export interface StatItem {
-  target: number;
-  suffix: string;
-  decimals: number;
-  gradient: 'blue' | 'red';
-  label: string;
+export interface ProcessStepItem {
+  number: string;
+  title: string;
+  description: string;
 }
 
-export interface ExperienceItem {
-  period: string;
-  companyPrefix: string;
-  companySuffix: string;
-  role: string;
-  subtitle: string;
-  bullets: { index: string; text: string }[];
-}
-
-export interface ProjectItem {
-  numberLabel: string;
-  featured: boolean;
-  titleLine1: string;
-  titleLine2Italic: string;
-  subtitle: string;
-  pills: string[];
-  bullets: string[];
-  githubUrl: string;
-  liveUrl?: string;
-}
-
-export interface SkillGroup {
+export interface SkillColumn {
   category: string;
   items: string[];
 }
 
-export interface AboutMetaItem {
-  key: string;
-  value: string;
-  accent: boolean;
-}
-
-export const NAV_LINKS: NavLinkItem[] = [
-  { label: 'Experience', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
+export const NAV_ITEMS: NavItem[] = [
+  { label: 'Projects', href: '#projects', id: 'projects' },
+  { label: 'Process', href: '#process', id: 'process', hideOnSmallMobile: true },
+  { label: 'Stack', href: '#stack', id: 'stack', hideOnSmallMobile: true },
+  { label: 'Contact', href: '#contact', id: 'contact' },
 ];
 
-export const HERO_DATA = {
-  eyebrow: 'ALI SAYEED · FULL-STACK ENGINEER',
-  line1Blue: 'Full-stack',
-  line2Italic: 'systems',
-  line3Red: 'sharp',
-  line3Plain: 'code.',
-  description:
-    'Computer Science undergraduate at IIIT engineering low-latency full-stack web systems and solving algorithmic challenges across 1,200+ competitive programming problems.',
-};
-
-export const MARQUEE_ITEMS: string[] = [
-  'TypeScript',
-  'React',
-  'Node.js',
-  'Express',
-  'C++',
-  'WebSockets',
-  'MongoDB',
-  'PostgreSQL',
-  'Redis',
-  'TailwindCSS',
-  'Docker',
-  'Git',
-];
-
-export const STATS_DATA: StatItem[] = [
-  {
-    target: 700,
-    suffix: '+',
-    decimals: 0,
-    gradient: 'blue',
-    label: 'LEETCODE SOLVED',
-  },
-  {
-    target: 1200,
-    suffix: '+',
-    decimals: 0,
-    gradient: 'blue',
-    label: 'TOTAL PROBLEMS SOLVED',
-  },
-  {
-    target: 1613,
-    suffix: '',
-    decimals: 0,
-    gradient: 'red',
-    label: 'CODECHEF RATING',
-  },
-  {
-    target: 8.7,
-    suffix: '',
-    decimals: 1,
-    gradient: 'red',
-    label: 'CURRENT CGPA',
-  },
-];
-
-export const GHOST_TEXT =
-  'ENGINEER · BUILDER · SOLVER · ENGINEER · BUILDER · SOLVER ·';
-
-export const EXPERIENCE_DATA: ExperienceItem = {
-  period: 'MAY 2025 — JUL 2025',
-  companyPrefix: 'DLW',
-  companySuffix: ' Varanasi',
-  role: 'SOFTWARE ENGINEERING INTERN',
-  subtitle: 'Internal Web Systems & Operational Workflow Automation',
-  bullets: [
-    {
-      index: '01',
-      text: 'Engineered full-stack internal portal modules at Diesel Locomotive Works to digitize departmental reporting workflows, replacing manual spreadsheet tracking with structured relational storage and role-based access control.',
-    },
-    {
-      index: '02',
-      text: 'Designed and optimized RESTful API endpoints with server-side validation, indexed database queries, and paginated data views to ensure responsive performance across high-volume operational records.',
-    },
-    {
-      index: '03',
-      text: 'Collaborated with senior systems engineers to standardize frontend form architectures, audit trail logging, and automated data export pipelines used by workshop and administrative personnel.',
-    },
-  ],
-};
-
-export const PROJECTS_DATA: ProjectItem[] = [
-  {
-    numberLabel: 'PROJECT 01 · FEATURED',
-    featured: true,
-    titleLine1: 'Collab-Editor',
-    titleLine2Italic: 'real-time workspace',
-    subtitle: 'SYNCHRONIZED MULTI-USER CODE & DOCUMENT EDITOR',
-    pills: ['TypeScript', 'React', 'Node.js', 'WebSockets', 'Redis', 'Monaco'],
-    bullets: [
-      'Architected a low-latency collaborative code workspace supporting concurrent multi-user editing, live cursor presence, and deterministic state convergence over persistent WebSocket channels.',
-      'Implemented room-scoped session management, ephemeral pub/sub event broadcasting, and debounced snapshot persistence so collaborators reconnect seamlessly without losing in-flight edits.',
-      'Built an IDE-grade client interface with syntax highlighting, multi-language buffer switching, active participant indicators, and granular room permission controls.',
-    ],
-    githubUrl: 'https://github.com/alisayeed',
-  },
-  {
-    numberLabel: 'PROJECT 02',
-    featured: false,
-    titleLine1: 'SocioApp',
-    titleLine2Italic: 'social graph platform',
-    subtitle: 'FULL-STACK SOCIAL NETWORK & REAL-TIME FEED',
-    pills: ['React', 'Node.js', 'Express', 'MongoDB', 'JWT', 'REST API'],
-    bullets: [
-      'Built an end-to-end social platform featuring stateless JWT authentication, media post pipelines, nested comment threads, and bidirectional follow graph relationships.',
-      'Structured compound MongoDB indexes and cursor-paginated aggregation pipelines to serve personalized timeline feeds and user search queries with consistent sub-100ms response times.',
-      'Crafted a responsive client architecture with optimistic UI mutations for likes, bookmarks, and profile updates to eliminate perceived network latency across interactions.',
-    ],
-    githubUrl: 'https://github.com/alisayeed',
-  },
-];
-
-export const SKILLS_DATA: SkillGroup[] = [
-  {
-    category: 'LANGUAGES',
-    items: ['C++', 'TypeScript', 'JavaScript (ES6+)', 'SQL', 'Python', 'HTML5', 'CSS3'],
-  },
-  {
-    category: 'FRONTEND & UI',
-    items: ['React', 'Next.js', 'TailwindCSS', 'State Management', 'WebSockets Client', 'Responsive Systems'],
-  },
-  {
-    category: 'BACKEND & DATABASES',
-    items: ['Node.js', 'Express.js', 'REST APIs', 'MongoDB', 'PostgreSQL', 'Redis', 'JWT Auth'],
-  },
-  {
-    category: 'CORE CS & TOOLING',
-    items: [
-      'Data Structures & Algorithms',
-      'Object-Oriented Design',
-      'DBMS',
-      'Operating Systems',
-      'Computer Networks',
-      'Git',
-      'Docker',
-      'Linux',
-    ],
-  },
-];
-
-export const ABOUT_META: AboutMetaItem[] = [
-  { key: 'INSTITUTE', value: 'IIIT', accent: false },
-  { key: 'SEMESTER', value: 'B.Tech CSE · Sem VI', accent: false },
-  { key: 'CGPA', value: '8.7 / 10.0', accent: true },
-  { key: 'AVAILABILITY', value: 'Available · Intern & SWE', accent: true },
-];
-
-export const CONTACT_DATA = {
+export const HERO_CONTENT = {
+  roleEyebrow: 'FULL-STACK ENGINEER',
+  locationEyebrow: 'IIIT JABALPUR, INDIA',
   name: 'Ali Sayeed',
-  email: 'alisayeed.dev@gmail.com',
-  linkedinUrl: 'https://linkedin.com/in/alisayeed',
-  linkedinLabel: 'linkedin.com/in/alisayeed',
-  githubUrl: 'https://github.com/alisayeed',
-  githubLabel: 'github.com/alisayeed',
-  copyright: '© 2026 ALI SAYEED',
+  headlineLine1: 'Software that works,',
+  headlineLine2Blue: 'built by hand.',
+  subDescription:
+    'CS undergrad building real-time systems and data pipelines. 1,200+ competitive programming problems solved. CGPA 8.7. Open to SWE roles starting 2027.',
+};
+
+export const MORPH_STEPS: MorphStep[] = [
+  {
+    badge: 'STEP 01/04',
+    before: 'Good code is ',
+    highlight: 'obvious',
+    after: ' in hindsight.',
+    size: 20,
+    weight: 700,
+    tracking: '-0.02em',
+  },
+  {
+    badge: 'STEP 02/04',
+    before: 'I build systems that ',
+    highlight: 'scale',
+    after: ' quietly.',
+    size: 30,
+    weight: 700,
+    tracking: '-0.03em',
+  },
+  {
+    badge: 'STEP 03/04',
+    before: 'Clean architecture ',
+    highlight: 'beats',
+    after: ' clever hacks.',
+    size: 38,
+    weight: 800,
+    tracking: '-0.04em',
+  },
+  {
+    badge: 'STEP 04/04',
+    before: '1,200+ problems. ',
+    highlight: 'Zero',
+    after: ' shortcuts.',
+    size: 44,
+    weight: 800,
+    tracking: '-0.045em',
+  },
+];
+
+export const PROJECTS_LIST: ProjectRowItem[] = [
+  {
+    name: 'Collab-Editor',
+    pills: ['React', 'Socket.IO', 'Redis'],
+    year: '2026',
+    tagline: 'Real-time OT engine',
+    accent: 'blue',
+    metaLabel: 'MULTI-USER SYNC · WEBSOCKETS',
+    href: 'https://github.com/rusk0vV',
+  },
+  {
+    name: 'SocioApp',
+    pills: ['Flask', 'MongoDB', 'Scikit-learn'],
+    year: '2025',
+    tagline: 'ML view forecasting',
+    accent: 'red',
+    metaLabel: 'ANALYTICS PIPELINE · PYTHON',
+    href: 'https://github.com/rusk0vV',
+  },
+  {
+    name: 'DLW Dashboard',
+    pills: ['MERN', 'SheetJS', 'Recharts'],
+    year: '2026',
+    tagline: '85% faster reporting',
+    accent: 'blue',
+    metaLabel: 'INTERNSHIP · PRODUCTION TOOLING',
+    href: 'https://github.com/rusk0vV',
+  },
+];
+
+export const PROCESS_STEPS: ProcessStepItem[] = [
+  {
+    number: '01',
+    title: 'Learn',
+    description:
+      'DSA, systems design, and 1,200+ problems across competitive platforms.',
+  },
+  {
+    number: '02',
+    title: 'Build',
+    description:
+      'Real-time systems, ML pipelines, full-stack products — shipped end to end.',
+  },
+  {
+    number: '03',
+    title: 'Ship',
+    description:
+      'Internship-tested at DLW. Open to full-time SWE roles starting 2027.',
+  },
+];
+
+export const SKILL_COLUMNS: SkillColumn[] = [
+  {
+    category: 'Languages',
+    items: ['C/C++', 'Python', 'JavaScript', 'TypeScript', 'SQL', 'HTML/CSS'],
+  },
+  {
+    category: 'Frameworks',
+    items: ['React', 'Next.js', 'Node.js', 'Express.js', 'Flask', 'TailwindCSS'],
+  },
+  {
+    category: 'Backend',
+    items: ['REST APIs', 'WebSockets', 'Socket.IO', 'Microservices', 'JWT/OAuth'],
+  },
+  {
+    category: 'Databases & DevOps',
+    items: ['PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'Git', 'Vercel'],
+  },
+];
+
+export const FOOTER_DATA = {
+  eyebrow: 'GET IN TOUCH',
+  email: 'alisayeed.0706@gmail.com',
+  githubLabel: 'github.com/rusk0vV',
+  githubUrl: 'https://github.com/rusk0vV',
+  linkedinLabel: 'linkedin.com/in/ali-sayeed',
+  linkedinUrl: 'https://linkedin.com/in/ali-sayeed',
+  copyright: '© 2026 ALI SAYEED · IIIT JABALPUR',
 };

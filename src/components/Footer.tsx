@@ -1,35 +1,37 @@
-import { CONTACT_DATA } from '../data/resume';
+import { FOOTER_DATA } from '../data/resume';
 
 export function Footer() {
   return (
-    <footer id="contact" className="site-footer flex justify-between items-center">
-      <div className="footer-cta">
-        Let&apos;s build
-        <br />
-        <span className="text-grad-both">something real.</span>
-      </div>
+    <footer id="contact" className="footer-section">
+      <div className="site-container">
+        <p className="footer-label">{FOOTER_DATA.eyebrow}</p>
 
-      <div className="footer-right flex flex-col" style={{ gap: '6px' }}>
-        <a href={`mailto:${CONTACT_DATA.email}`} className="footer-link">
-          {CONTACT_DATA.email}
+        <a href={`mailto:${FOOTER_DATA.email}`} className="footer-email">
+          {FOOTER_DATA.email}
         </a>
-        <a
-          href={CONTACT_DATA.linkedinUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="footer-link"
-        >
-          {CONTACT_DATA.linkedinLabel}
-        </a>
-        <a
-          href={CONTACT_DATA.githubUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="footer-link"
-        >
-          {CONTACT_DATA.githubLabel}
-        </a>
-        <p className="footer-copy">{CONTACT_DATA.copyright}</p>
+
+        <div className="footer-divider flex justify-between items-center gap-6 flex-wrap">
+          <div className="flex items-center gap-6 flex-wrap">
+            <a
+              href={FOOTER_DATA.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="footer-ext-link"
+            >
+              {FOOTER_DATA.githubLabel}
+            </a>
+            <a
+              href={FOOTER_DATA.linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="footer-ext-link"
+            >
+              {FOOTER_DATA.linkedinLabel}
+            </a>
+          </div>
+
+          <p className="footer-copy">{FOOTER_DATA.copyright}</p>
+        </div>
       </div>
     </footer>
   );

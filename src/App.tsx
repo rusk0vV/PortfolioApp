@@ -1,32 +1,24 @@
-import { About } from './components/About';
-import { Experience } from './components/Experience';
 import { Footer } from './components/Footer';
-import { GhostText } from './components/GhostText';
 import { Hero } from './components/Hero';
-import { Marquee } from './components/Marquee';
+import { MorphDemo } from './components/MorphDemo';
 import { Nav } from './components/Nav';
-import { Projects } from './components/Projects';
+import { Process } from './components/Process';
+import { ProjectsList } from './components/ProjectsList';
 import { Skills } from './components/Skills';
-import { Stats } from './components/Stats';
 import { useScrollReveal } from './hooks/useScrollReveal';
 
 export default function App() {
   const revealRef = useScrollReveal();
 
   return (
-    <div id="top" className="page-container">
+    <div id="top" ref={revealRef}>
       <Nav />
       <main>
         <Hero />
-        <div ref={revealRef}>
-          <Marquee />
-          <Stats />
-          <GhostText />
-          <Experience />
-          <Projects />
-          <Skills />
-          <About />
-        </div>
+        <MorphDemo />
+        <ProjectsList />
+        <Process />
+        <Skills />
       </main>
       <Footer />
     </div>

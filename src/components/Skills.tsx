@@ -1,29 +1,24 @@
-import { SKILLS_DATA } from '../data/resume';
+import { SKILL_COLUMNS } from '../data/resume';
 
 export function Skills() {
-  const delays = ['d1', 'd2', 'd3', 'd4'];
-
   return (
-    <section id="skills" className="section-block">
-      <div className="section-header flex justify-between items-center">
-        <span className="eyebrow reveal-left">SKILLS</span>
-        <span className="section-number">03</span>
+    <section id="stack" className="skills-section site-container">
+      <p className="mono-eyebrow reveal">// STACK</p>
+      <div className="section-title-wrap reveal">
+        <h2 className="section-title">Stack.</h2>
       </div>
 
-      <div className="skills-grid">
-        {SKILLS_DATA.map((group, idx) => (
-          <div
-            key={group.category}
-            className={`skill-cell reveal ${delays[idx] ?? 'd1'}`}
-          >
-            <p className="skill-category">{group.category}</p>
-            <div className="skill-list">
-              {group.items.map((item) => (
-                <span key={item} className="skill-item">
+      <div className="skills-grid reveal">
+        {SKILL_COLUMNS.map((col) => (
+          <div key={col.category} className="skill-col">
+            <h3 className="skill-cat">{col.category}</h3>
+            <ul className="skill-plain-list">
+              {col.items.map((item) => (
+                <li key={item} className="skill-plain-item">
                   {item}
-                </span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ))}
       </div>
