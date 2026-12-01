@@ -1,28 +1,25 @@
-export interface NavItem {
-  label: string;
-  href: string;
-  id: string;
-  hideOnSmallMobile?: boolean;
-}
+export type FontTheme = 'editorial-swiss' | 'kinetic-grotesk' | 'pure-bricolage';
 
 export interface MorphStep {
   badge: string;
   before: string;
   highlight: string;
   after: string;
-  size: number;
-  weight: number;
-  tracking: string;
 }
 
-export interface ProjectRowItem {
+export interface StudioProject {
+  index: string;
   name: string;
   pills: string[];
   year: string;
   tagline: string;
   accent: 'blue' | 'red';
   metaLabel: string;
+  architecture: string;
+  metricValue: string;
+  metricLabel: string;
   href: string;
+  schematic: 'ot' | 'ml' | 'dlw';
 }
 
 export interface ProcessStepItem {
@@ -36,19 +33,11 @@ export interface SkillColumn {
   items: string[];
 }
 
-export const NAV_ITEMS: NavItem[] = [
-  { label: 'Projects', href: '#projects', id: 'projects' },
-  { label: 'Process', href: '#process', id: 'process', hideOnSmallMobile: true },
-  { label: 'Stack', href: '#stack', id: 'stack', hideOnSmallMobile: true },
-  { label: 'Contact', href: '#contact', id: 'contact' },
-];
-
 export const HERO_CONTENT = {
   roleEyebrow: 'FULL-STACK ENGINEER',
-  locationEyebrow: 'IIIT JABALPUR, INDIA',
+  locationEyebrow: 'IIIT JABALPUR · CGPA 8.7',
   name: 'Ali Sayeed',
   headlineLine1: 'Software that works,',
-  headlineLine2Blue: 'built by hand.',
   subDescription:
     'CS undergrad building real-time systems and data pipelines. 1,200+ competitive programming problems solved. CGPA 8.7. Open to SWE roles starting 2027.',
 };
@@ -59,66 +48,72 @@ export const MORPH_STEPS: MorphStep[] = [
     before: 'Good code is ',
     highlight: 'obvious',
     after: ' in hindsight.',
-    size: 20,
-    weight: 700,
-    tracking: '-0.02em',
   },
   {
     badge: 'STEP 02/04',
     before: 'I build systems that ',
     highlight: 'scale',
     after: ' quietly.',
-    size: 30,
-    weight: 700,
-    tracking: '-0.03em',
   },
   {
     badge: 'STEP 03/04',
     before: 'Clean architecture ',
     highlight: 'beats',
     after: ' clever hacks.',
-    size: 38,
-    weight: 800,
-    tracking: '-0.04em',
   },
   {
     badge: 'STEP 04/04',
     before: '1,200+ problems. ',
     highlight: 'Zero',
     after: ' shortcuts.',
-    size: 44,
-    weight: 800,
-    tracking: '-0.045em',
   },
 ];
 
-export const PROJECTS_LIST: ProjectRowItem[] = [
+export const STUDIO_PROJECTS: StudioProject[] = [
   {
+    index: '01',
     name: 'Collab-Editor',
-    pills: ['React', 'Socket.IO', 'Redis'],
+    pills: ['React', 'TypeScript', 'Socket.IO', 'Redis', 'WebSockets'],
     year: '2026',
     tagline: 'Real-time OT engine',
     accent: 'blue',
-    metaLabel: 'MULTI-USER SYNC · WEBSOCKETS',
+    metaLabel: 'CONCURRENT DOCUMENT STATE',
+    architecture:
+      'Operational-transformation room server backed by Redis pub/sub channels, deterministic revision logs, and sub-20ms multi-cursor presence broadcasting.',
+    metricValue: '< 20ms',
+    metricLabel: 'Sync round-trip',
     href: 'https://github.com/rusk0vV',
+    schematic: 'ot',
   },
   {
+    index: '02',
     name: 'SocioApp',
-    pills: ['Flask', 'MongoDB', 'Scikit-learn'],
+    pills: ['Python', 'Flask', 'MongoDB', 'Scikit-learn', 'REST APIs'],
     year: '2025',
     tagline: 'ML view forecasting',
     accent: 'red',
-    metaLabel: 'ANALYTICS PIPELINE · PYTHON',
+    metaLabel: 'PREDICTIVE ENGAGEMENT PIPELINE',
+    architecture:
+      'End-to-end content feed pairing compound MongoDB aggregation indexes with a trained Scikit-learn regression pipeline that predicts reach velocity.',
+    metricValue: 'Sub-100ms',
+    metricLabel: 'Feed query p95',
     href: 'https://github.com/rusk0vV',
+    schematic: 'ml',
   },
   {
+    index: '03',
     name: 'DLW Dashboard',
-    pills: ['MERN', 'SheetJS', 'Recharts'],
+    pills: ['React', 'Node.js', 'Express.js', 'MongoDB', 'SheetJS'],
     year: '2026',
     tagline: '85% faster reporting',
     accent: 'blue',
-    metaLabel: 'INTERNSHIP · PRODUCTION TOOLING',
+    metaLabel: 'INTERNSHIP · PRODUCTION SYSTEM',
+    architecture:
+      'Automated workshop reporting suite built during the Diesel Locomotive Works internship — ingesting raw spreadsheets into structured MERN analytics views.',
+    metricValue: '85%',
+    metricLabel: 'Cycle reduction',
     href: 'https://github.com/rusk0vV',
+    schematic: 'dlw',
   },
 ];
 
@@ -162,8 +157,22 @@ export const SKILL_COLUMNS: SkillColumn[] = [
   },
 ];
 
+export const SKILL_TO_PROJECT: Record<string, string> = {
+  React: 'Collab · DLW',
+  TypeScript: 'Collab-Editor',
+  'Socket.IO': 'Collab-Editor',
+  WebSockets: 'Collab-Editor',
+  Redis: 'Collab-Editor',
+  Python: 'SocioApp',
+  Flask: 'SocioApp',
+  MongoDB: 'Socio · DLW',
+  'Node.js': 'DLW Dashboard',
+  'Express.js': 'DLW Dashboard',
+  'REST APIs': 'Socio · DLW',
+  'C/C++': '1,200+ DSA',
+};
+
 export const FOOTER_DATA = {
-  eyebrow: 'GET IN TOUCH',
   email: 'alisayeed.0706@gmail.com',
   githubLabel: 'github.com/rusk0vV',
   githubUrl: 'https://github.com/rusk0vV',

@@ -1,76 +1,204 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
+import { KineticTicker } from './components/KineticTicker';
 import { MorphDemo } from './components/MorphDemo';
 import { Nav } from './components/Nav';
 import { Process } from './components/Process';
 import { ProjectsList } from './components/ProjectsList';
 import { Skills } from './components/Skills';
-import { FontTheme, StudioDemo } from './demo/StudioDemo';
-import { useScrollReveal } from './hooks/useScrollReveal';
+import { SwissGridXRay } from './components/SwissGridXRay';
+import { FontTheme } from './data/resume';
 
 export default function App() {
-  const [mode, setMode] = useState<'studio' | 'v2'>('studio');
+  const [mounted, setMounted] = useState(false);
   const [fontTheme, setFontTheme] = useState<FontTheme>('editorial-swiss');
+  const [xrayOn, setXrayOn] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollRatio, setScrollRatio] = useState(0);
+  const [scrollDir, setScrollDir] = useState<'down' | 'up'>('down');
+  const [tickerSkewDeg, setTickerSkewDeg] = useState(0);
+  const [activeNav, setActiveNav] = useState('work');
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+
+  const morphRef = useRef<HTMLElement>(null);
+  const [morphProgress, setMorphProgress] = useState(0);
+  const manualOverrideRef = useRef(false);
+  const manualTimerRef = useRef<number | null>(null);
+
+  const processRef = useRef<HTMLElement>(null);
+  const [processProgress, setProcessProgress] = useState(0.35);
+
+  const lastScrollY = useRef(0);
+  const skewDecayTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  // Keyboard shortcut 'G' to toggle Swiss Grid X-Ray
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'SELECT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === 'g' || e.key === 'G') {
+        setXrayOn((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setXrayOn(false);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    function onScroll() {
+      const sy = window.scrollY;
+      const delta = sy - lastScrollY.current;
+      lastScrollY.current = sy;
+
+      if (Math.abs(delta) > 2) {
+        setScrollDir(delta > 0 ? 'down' : 'up');
+        const clampedSkew = Math.max(-7, Math.min(7, -delta * 0.14));
+        setTickerSkewDeg(clampedSkew);
+        if (skewDecayTimer.current !== null) {
+          window.clearTimeout(skewDecayTimer.current);
+        }
+        skewDecayTimer.current = window.setTimeout(() => {
+          setTickerSkewDeg(0);
+        }, 140);
+      }
+
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setScrolled(sy > 12);
+      setScrollRatio(Math.min(1, Math.max(0, sy / maxScroll)));
+
+      if (morphRef.current && !manualOverrideRef.current) {
+        const rect = morphRef.current.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const docTop = rect.top + sy;
+        const startY = Math.max(0, docTop - vh * 0.72);
+        const endY = Math.max(startY + 400, docTop + rect.height * 0.65 - vh * 0.15);
+        const p = Math.min(1, Math.max(0, (sy - startY) / (endY - startY)));
+        setMorphProgress(p);
+      }
+
+      if (processRef.current) {
+        const rect = processRef.current.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const raw = (vh * 0.85 - rect.top) / (rect.height * 0.9);
+        setProcessProgress(Math.min(1, Math.max(0.15, raw)));
+      }
+
+      const ids = ['work', 'trajectory', 'stack', 'contact'];
+      const atBottom = window.innerHeight + sy >= document.body.offsetHeight - 48;
+      if (atBottom) {
+        setActiveNav('contact');
+      } else {
+        for (let i = ids.length - 1; i >= 0; i -= 1) {
+          const el = document.getElementById(ids[i]);
+          if (el && el.getBoundingClientRect().top <= 180) {
+            setActiveNav(ids[i]);
+            break;
+          }
+        }
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    onScroll();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  const handleManualScrub = (progress: number, holdMs?: number) => {
+    manualOverrideRef.current = true;
+    setMorphProgress(progress);
+    if (manualTimerRef.current !== null) {
+      window.clearTimeout(manualTimerRef.current);
+    }
+    if (holdMs) {
+      manualTimerRef.current = window.setTimeout(() => {
+        manualOverrideRef.current = false;
+      }, holdMs);
+    }
+  };
+
+  const handleReleaseManual = () => {
+    manualOverrideRef.current = false;
+  };
 
   return (
-    <>
-      {mode === 'studio' ? (
-        <StudioDemo fontTheme={fontTheme} />
-      ) : (
-        <OriginalV2View />
-      )}
+    <div
+      id="top"
+      data-font-theme={fontTheme}
+      data-xray={xrayOn ? 'on' : 'off'}
+      className={`sd-root ${mounted ? 'sd-mounted' : ''}`}
+    >
+      <div
+        className="sd-scroll-bar"
+        style={{ transform: `scaleX(${scrollRatio})` }}
+        aria-hidden="true"
+      />
 
-      {/* Non-intrusive Studio Comparison & Font-System Dock */}
-      <div className="studio-dock" role="region" aria-label="Design preview switcher">
-        <button
-          type="button"
-          onClick={() => setMode('studio')}
-          className={`studio-dock-btn ${mode === 'studio' ? 'studio-dock-btn--active' : ''}`}
-        >
-          Studio Demo
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode('v2')}
-          className={`studio-dock-btn ${mode === 'v2' ? 'studio-dock-btn--active' : ''}`}
-        >
-          Baseline v2
-        </button>
+      <svg className="sd-paper-grain" width="100%" height="100%" aria-hidden="true">
+        <filter id="sd-grain-filter">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.82"
+            numOctaves="3"
+            stitchTiles="stitch"
+          />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#sd-grain-filter)" />
+      </svg>
 
-        {mode === 'studio' && (
-          <>
-            <span className="studio-dock-sep" aria-hidden="true" />
-            <select
-              aria-label="Select typography system"
-              value={fontTheme}
-              onChange={(e) => setFontTheme(e.target.value as FontTheme)}
-              className="studio-font-select"
-            >
-              <option value="editorial-swiss">Bricolage + Libre Caslon</option>
-              <option value="kinetic-grotesk">Archivo Variable Swiss</option>
-              <option value="pure-bricolage">Pure Bricolage Optical</option>
-            </select>
-          </>
-        )}
-      </div>
-    </>
-  );
-}
+      <SwissGridXRay scrollRatio={scrollRatio} />
 
-function OriginalV2View() {
-  const revealRef = useScrollReveal();
+      <Nav
+        scrolled={scrolled}
+        activeNav={activeNav}
+        onSelectNav={setActiveNav}
+        fontTheme={fontTheme}
+        onChangeFontTheme={setFontTheme}
+        xrayOn={xrayOn}
+        onToggleXray={() => setXrayOn((prev) => !prev)}
+      />
 
-  return (
-    <div id="top" ref={revealRef}>
-      <Nav />
       <main>
         <Hero />
-        <MorphDemo />
-        <ProjectsList />
-        <Process />
-        <Skills />
+        <MorphDemo
+          ref={morphRef}
+          morphProgress={morphProgress}
+          onManualScrub={handleManualScrub}
+          onReleaseManual={handleReleaseManual}
+        />
+        <KineticTicker scrollDir={scrollDir} tickerSkewDeg={tickerSkewDeg} />
+        <ProjectsList selectedSkill={selectedSkill} />
+        <Process ref={processRef} processProgress={processProgress} />
+        <Skills
+          selectedSkill={selectedSkill}
+          onToggleSkill={(skill) =>
+            setSelectedSkill((prev) => (prev === skill ? null : skill))
+          }
+        />
       </main>
+
       <Footer />
     </div>
   );

@@ -1,23 +1,41 @@
-import { SKILL_COLUMNS } from '../data/resume';
+import { SKILL_COLUMNS, SKILL_TO_PROJECT } from '../data/resume';
 
-export function Skills() {
+interface SkillsProps {
+  selectedSkill: string | null;
+  onToggleSkill: (skill: string) => void;
+}
+
+export function Skills({ selectedSkill, onToggleSkill }: SkillsProps) {
   return (
-    <section id="stack" className="skills-section site-container">
-      <p className="mono-eyebrow reveal">// STACK</p>
-      <div className="section-title-wrap reveal">
-        <h2 className="section-title">Stack.</h2>
+    <section id="stack" className="sd-stack-section sd-container">
+      <div className="sd-section-head">
+        <h2 className="sd-h2">Technical stack.</h2>
+        <span className="sd-work-hint">
+          Click a technology to highlight matching projects above
+        </span>
       </div>
 
-      <div className="skills-grid reveal">
+      <div className="sd-stack-grid">
         {SKILL_COLUMNS.map((col) => (
-          <div key={col.category} className="skill-col">
-            <h3 className="skill-cat">{col.category}</h3>
-            <ul className="skill-plain-list">
-              {col.items.map((item) => (
-                <li key={item} className="skill-plain-item">
-                  {item}
-                </li>
-              ))}
+          <div key={col.category} className="sd-stack-col">
+            <h3 className="sd-stack-cat">{col.category}</h3>
+            <ul className="sd-stack-list">
+              {col.items.map((item) => {
+                const active = selectedSkill === item;
+                const linked = SKILL_TO_PROJECT[item];
+                return (
+                  <li key={item}>
+                    <button
+                      type="button"
+                      onClick={() => onToggleSkill(item)}
+                      className={`sd-stack-btn ${active ? 'sd-stack-btn--active' : ''}`}
+                    >
+                      <span>{item}</span>
+                      {linked && <span className="sd-stack-tag">{linked}</span>}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}

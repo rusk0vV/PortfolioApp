@@ -1,65 +1,147 @@
+import { CSSProperties, forwardRef, useRef } from 'react';
 import { MORPH_STEPS } from '../data/resume';
-import { useMorphScroll } from '../hooks/useMorphScroll';
 
-export function MorphDemo() {
-  const { ref, step, setStep } = useMorphScroll(MORPH_STEPS.length);
-  const current = MORPH_STEPS[step] ?? MORPH_STEPS[0];
+interface MorphDemoProps {
+  morphProgress: number;
+  onManualScrub: (progress: number, holdMs?: number) => void;
+  onReleaseManual: () => void;
+}
+
+export const MorphDemo = forwardRef<HTMLElement, MorphDemoProps>(function MorphDemo(
+  { morphProgress, onManualScrub, onReleaseManual },
+  ref
+) {
+  const stepIdx = Math.min(
+    MORPH_STEPS.length - 1,
+    Math.floor(morphProgress * MORPH_STEPS.length)
+  );
+  const activeStatement = MORPH_STEPS[stepIdx] ?? MORPH_STEPS[0];
+
+  const liveSize = Math.round(22 + morphProgress * 24);
+  const liveWeight = Math.round(420 + morphProgress * 380);
+  const liveWidth = Math.round(86 + morphProgress * 14);
+  const liveOpsz = Math.round(24 + morphProgress * 72);
+  const liveTracking = (-0.015 - morphProgress * 0.03).toFixed(3);
+
+  // 3D tilt is driven from the parent shell, so the pointer target never moves
+  const shellRef = useRef<HTMLDivElement>(null);
+
+  const handleTilt = (e: React.PointerEvent<HTMLDivElement>) => {
+    const shell = shellRef.current;
+    if (!shell) return;
+    if (e.pointerType === 'touch') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = shell.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    shell.style.setProperty('--tilt-x', `${(-ny * 5).toFixed(2)}deg`);
+    shell.style.setProperty('--tilt-y', `${(nx * 6).toFixed(2)}deg`);
+    shell.style.setProperty('--glare-x', `${((nx + 0.5) * 100).toFixed(1)}%`);
+    shell.style.setProperty('--glare-y', `${((ny + 0.5) * 100).toFixed(1)}%`);
+  };
+
+  const resetTilt = () => {
+    const shell = shellRef.current;
+    if (!shell) return;
+    shell.style.setProperty('--tilt-x', '0deg');
+    shell.style.setProperty('--tilt-y', '0deg');
+  };
 
   return (
-    <section id="how-i-think" ref={ref} className="morph-outer">
-      <div className="morph-panel">
-        <div className="flex justify-between items-center gap-4 flex-wrap">
-          <span className="morph-eyebrow">// HOW I THINK</span>
+    <section id="specimen" ref={ref} className="sd-morph-wrap">
+      <div
+        ref={shellRef}
+        className="sd-morph-shell"
+        onPointerMove={handleTilt}
+        onPointerLeave={resetTilt}
+        style={{ '--morph-mix': `${Math.round(morphProgress * 100)}%` } as CSSProperties}
+      >
+        <div className="sd-morph-top">
+          <div>
+            <h2 className="sd-morph-title">Engineering convictions</h2>
+            <p className="sd-morph-sub">
+              Scroll or drag the axis scrubber — variable letterforms interpolate live
+            </p>
+          </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2" role="tablist" aria-label="Statement steps">
-              {MORPH_STEPS.map((s, idx) => (
-                <button
-                  key={s.badge}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === step}
-                  aria-label={`View ${s.badge}`}
-                  onClick={() => setStep(idx)}
-                  className={`morph-step-dot ${idx === step ? 'morph-step-dot--active' : ''}`}
-                />
-              ))}
-            </div>
-            <span className="morph-step-badge">{current.badge}</span>
+          <div className="sd-step-pills" role="tablist" aria-label="Conviction presets">
+            {MORPH_STEPS.map((s, idx) => (
+              <button
+                key={s.badge}
+                type="button"
+                role="tab"
+                aria-selected={stepIdx === idx}
+                onClick={() => onManualScrub(idx / (MORPH_STEPS.length - 1), 1800)}
+                className={`sd-step-btn sd-tabular ${
+                  stepIdx === idx ? 'sd-step-btn--active' : ''
+                }`}
+              >
+                0{idx + 1}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="morph-canvas">
+        <div className="sd-morph-stage">
           <p
-            className="morph-statement"
+            className="sd-morph-specimen"
             style={{
-              fontSize: `${current.size}px`,
-              fontWeight: current.weight,
-              letterSpacing: current.tracking,
+              fontSize: `${liveSize}px`,
+              fontWeight: liveWeight,
+              letterSpacing: `${liveTracking}em`,
+              fontVariationSettings: `'opsz' ${liveOpsz}, 'wdth' ${liveWidth}, 'wght' ${liveWeight}`,
             }}
           >
-            {current.before}
-            <span className="morph-hl">{current.highlight}</span>
-            {current.after}
+            {activeStatement.before}
+            <em className="sd-morph-accent">{activeStatement.highlight}</em>
+            {activeStatement.after}
           </p>
 
-          <aside className="morph-inspector" aria-label="Live typography properties">
-            <p className="inspector-title">Properties</p>
-            <div className="inspector-row flex justify-between items-center">
-              <span className="inspector-key">Size</span>
-              <span className="inspector-val">{current.size}px</span>
+          <aside className="sd-inspector sd-tabular" aria-label="Variable font inspector">
+            <div className="sd-inspector-head">
+              <span>Variable Axes</span>
+              <span className="sd-live-dot" aria-hidden="true" />
             </div>
-            <div className="inspector-row flex justify-between items-center">
-              <span className="inspector-key">Weight</span>
-              <span className="inspector-val">{current.weight}</span>
+            <div className="sd-inspector-row">
+              <span className="sd-inspector-k">Size</span>
+              <span className="sd-inspector-v">{liveSize}px</span>
             </div>
-            <div className="inspector-row flex justify-between items-center">
-              <span className="inspector-key">Tracking</span>
-              <span className="inspector-val">{current.tracking}</span>
+            <div className="sd-inspector-row">
+              <span className="sd-inspector-k">wght</span>
+              <span className="sd-inspector-v">{liveWeight}</span>
+            </div>
+            <div className="sd-inspector-row">
+              <span className="sd-inspector-k">wdth</span>
+              <span className="sd-inspector-v">{liveWidth}%</span>
+            </div>
+            <div className="sd-inspector-row">
+              <span className="sd-inspector-k">opsz</span>
+              <span className="sd-inspector-v">{liveOpsz}pt</span>
+            </div>
+            <div className="sd-inspector-row">
+              <span className="sd-inspector-k">Tracking</span>
+              <span className="sd-inspector-v">{liveTracking}em</span>
+            </div>
+
+            <div className="sd-scrub-wrap">
+              <label htmlFor="sd-axis-scrub" className="sd-scrub-label">
+                <span>Scrub axis</span>
+                <span>{Math.round(morphProgress * 100)}%</span>
+              </label>
+              <input
+                id="sd-axis-scrub"
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(morphProgress * 100)}
+                onChange={(e) => onManualScrub(Number(e.target.value) / 100)}
+                onBlur={onReleaseManual}
+                className="sd-scrub-range"
+              />
             </div>
           </aside>
         </div>
       </div>
     </section>
   );
-}
+});
